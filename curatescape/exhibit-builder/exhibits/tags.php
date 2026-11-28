@@ -1,12 +1,12 @@
 <?php 
 $title = __('Browse Exhibits by Tag');
-echo head(array('maptype'=>'none','title' => $title, 'bodyid' => 'exhibit', 'bodyclass' => 'tags browse'));
+echo head(array('maptype'=>'none','title' => $title, 'bodyid' => 'exhibit', 'bodyclass' => 'exhibits tags browse'));
 ?>
 
 
-<div id="content">
+<div id="content" role="main">
 
-<section class="browse tags">	
+<article class="browse tags">	
 	<h2><?php 
 	$title .= ( (isset($total_results)) ? ': <span class="item-number">'.$total_results.'</span>' : '');
 	echo $title; 
@@ -32,13 +32,9 @@ echo head(array('maptype'=>'none','title' => $title, 'bodyid' => 'exhibit', 'bod
 		<?php echo tag_cloud($tags, 'exhibits/browse'); ?>
 	</div><!-- end primary -->
 
-
-
-</section>
+</article>
 </div> <!-- end content -->
 
-<div id="share-this" class="browse">
-<?php echo mh_share_this();?>
-</div>
+
 
 <?php echo foot(); ?>

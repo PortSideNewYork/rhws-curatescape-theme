@@ -1,136 +1,143 @@
 <?php 
-$query = (isset($_GET['query']) ? $_GET['query'] : null);
-$searchRecordTypes = get_search_record_types();
-$title = __('Search Results for "%s"', $query);
+$query = (isset($_GET['query']) ? htmlspecialchars($_GET['query']) : null);
+$title = $query ? __('Search Results for "%s"', $query) : __('Sitewide Search');
 $bodyclass ='browse queryresults';
 $maptype='none';
-
+$label = function_exists('storyLabelString') ? storyLabelString('plural') : __('Items');
 
 echo head(array('maptype'=>$maptype,'title'=>$title,'bodyid'=>'search','bodyclass'=>$bodyclass)); 
 ?>
-
-
 <div id="content">
+	<article class="search browse">	
+		<h2 class="query-header"><?php 
+		$title .= ( $total_results  ? ': <span class="item-number">'.$total_results.'</span>' : '');
+		echo $title; 
+		?></h2>
+		<div id="primary" class="browse">
+		<section id="results">
+			<h2 hidden class="hidden"><?php echo __('Search Results');?></h2>
+			<nav class="secondary-nav" id="item-browse"> 
+				<?php echo public_nav_items(); ?>
+			</nav>
+			<?php if ($total_results): ?>
+			<?php
+			$searchable_types=get_custom_search_record_types();
+			$active_types=isset($_GET['record_types']) ? $_GET['record_types'] : null;	
+			?>
+			<?php if($searchable_types):?> 
+				<?php
+				echo '<div id="search-filters">';
+				echo '<a href="'.url('search').'" class="button sitewide-search-legend sitewide-search-edit"><span class="icon-pencil" aria-hidden="true"></span> '.__('Searching %1s of %2s Record Types',(count($active_types) ? count($active_types) : count($searchable_types)),count($searchable_types) ).'</a> ';
+				echo '<form id="sitewide-search-filters" class="hidden">';
+				$filters='<div class="fieldset flex">';
+				foreach($searchable_types as $record_type=>$record_label){
+					$checked = (count($active_types) && in_array($record_type,$active_types)) ? "checked" : (count($active_types)<=0 ? "checked" : null);
+					$filters.= '<div><input type="checkbox" '.$checked.' id="'.$record_type.'" value="'.$record_type.'" name="record_types[]"/><label for="'.$record_type.'" class="record_types">'.$record_label.'</label></div>';
+				}
+				echo $filters.'</div>'; 
 
-<section class="search">	
-	<h2><?php 
-	$title .= ( $total_results  ? ': <span class="item-number">'.$total_results.'</span>' : '');
-	echo $title; 
-	?></h2>
-		
-	<div id="page-col-left">
-		<aside>
-		<!-- add left sidebar content here -->
-		</aside>
-	</div>
-
-
-	<div id="primary" class="browse">
-	<section id="results">
-		<?php /*	
-		<nav class="secondary-nav" id="item-browse"> 
-			<?php echo mh_item_browse_subnav();?>
-		</nav>
-		
-		<div class="pagination top"><?php echo pagination_links(); ?></div>
-		*/
-		?>
-		<?php echo search_filters(); ?>
-		
-		<?php if ($total_results): ?>
-		<?php /*
-		<table id="search-results">
-		    <thead>
-		        <tr>
-		            <th><?php echo __('Type');?></th>
-		            <th><?php echo __('Title');?></th>
-		        </tr>
-		    </thead>
-		    <tbody>
-		        <?php foreach (loop('search_texts') as $searchText): ?>
-		        <?php 
-			        $type_label=str_replace(__('Item'),mh_item_label('singular'),$searchRecordTypes[$searchText['record_type']]);
-			        $type_label=str_replace(__('Simple Page'),__('Page'),$searchRecordTypes[$searchText['record_type']]);
-		        ?>
-		        <?php $record = get_record_by_id($searchText['record_type'], $searchText['record_id']); ?>
-		        <tr class="<?php echo strtolower($searchText['record_type']);?>">
-		            <td><?php echo $type_label; ?></td>
-		            <td><a href="<?php echo record_url($record, 'show'); ?>"><?php echo $searchText['title'] ? $searchText['title'] : '[Unknown]'; ?></a></td>
-		        </tr>
-		        <?php endforeach; ?>
-		    </tbody>
-		</table>
-		*/ ?>
-		
-			<?php foreach (loop('search_texts') as $searchText):
-                $record_type = $searchText['record_type'];			
-		        $record = get_record_by_id($record_type, $searchText['record_id']);
-		        $titlelink = "<a href='"
-                    .record_url($record, 'show')
-                    ."'>"
-                    .($searchText['title'] ? $searchText['title'] : '[Unknown]')
-                    ."</a>";
-		        $hasImage = false;
-		        unset ($item_image);
-		        if ($record_type == 'Item') {
-	       	          $hasImage=metadata($record, 'has thumbnail');
-			          if ($hasImage){
-				       	preg_match('/<img(.*)src(.*)=(.*)"(.*)"/U', record_image($record, 'fullsize'), $result);
-					   $item_image = array_pop($result);				
-    			     }
-		        }
-		        
-		        $index = 0; ?>
-				<!-- <article class="item-result <?php echo $hasImage ? 'has-image' : null;?>" id="item-result-<?php echo $index;?>"> -->
-				<article class="item-result <?php echo $hasImage ? 'has-image' : null;?>">
-					<h3><?php echo $titlelink; ?></h3>
-					<?php echo isset($item_image) ? link_to($record, 'show', '<span class="item-image" style="background-image:url('.$item_image.');"></span>') : null; ?>
-					<?php 
-					if ($searchText['record_type'] == 'Item'):
-						$description = mh_the_text($record);
-						if ($description): ?>
-    						<div class="item-description">
-    						<?php
-    					   $output_desc = ws_rip_tags($description);
-    					   if (strlen($output_desc) > 250) {
-    						  $output_desc = substr($output_desc,0,250);
-
-    							//trim off last word, since it may be a fragment
-        						$last_space = strrpos($output_desc, ' ');
-    	   					    if ($last_space) {
-    		  					   $output_desc = substr($output_desc, 0, $last_space);
-    						    }
-    						     $output_desc .= "...";
-    					   }
-        				    echo $output_desc;
-    					  ?>
-						</div>
-					<?php endif; ?>					
+				echo '<input hidden name="query" value="'.$query.'"><input type="submit" value="Resubmit" id="submit_search">';
+				echo '</form>';
+				echo '</div>';
+				?>
+			<script async defer>
+				jQuery('.sitewide-search-edit').click(function(e){
+					jQuery('#sitewide-search-filters').toggleClass('hidden');
+					e.preventDefault ? e.preventDefault() : e.returnValue = false;
+				})
+			</script>	
 					
-					
-					<?php endif; ?>					
-				</article>
+			<?php endif;?>
+			<?php $tours=$stories=$files=$pages=$collections=array();?>
+			<?php foreach (loop('search_texts') as $st){
+				switch($st['record_type']){
+					case 'CuratescapeTour':
+						$tours[]=$st;
+						break;
+					case 'Item':
+						$stories[]=$st;
+						break;
+					case 'File':
+						$files[]=$st;
+						break;
+					case 'SimplePagesPage':
+						$pages[]=$st;
+						break;
+					case 'Collection':
+						$collections[]=$st;
+						break;
+				}
+			}
+			if($tours){
+				echo '<h3 class="result-type-header">'.tourLabelString('plural').'</h3>';
+				echo '<div class="search-tours">';
+				foreach($tours as $s){
+					$tour=get_record_by_id('CuratescapeTour', $s->record_id);
+					echo mh_tour_preview($tour);
+				}	
+				echo '</div>';
+			}	
+			if($stories){
+				echo '<h3 class="result-type-header">'.$label.'</h3>';
+				echo '<div class="search-stories">';
+				foreach($stories as $s){
+					$record=get_record_by_id($s['record_type'], $s['record_id']);
+					echo mh_hero_item($record);
+				}	
+				echo '</div>';
+			}
+			if($files){
+				echo '<h3 class="result-type-header">Files</h3>';
+				echo '<div class="search-files">';
+				foreach($files as $s){
+					echo '<div class="search-files-file">';
+					$record=get_record_by_id($s['record_type'], $s['record_id']);
+					$mime = metadata($record,'MIME Type');
+					$img=record_image($record, 'square_thumbnail');
+					echo '<a href="'.record_url($record, 'show').'">'.$img.'</a>';
+					echo '<h4><a href="'.record_url($record, 'show').'">'.($s['title'] ? $s['title'] : '[Unknown]').'</a></h4>';
+					echo '</div>';
+				}	
+				echo '<div class="search-files-file"></div><div class="search-files-file"></div><div class="search-files-file"></div>';
+				echo '</div>';
+			}
+			if($collections){
+				echo '<h3 class="result-type-header">Collections</h3>';
+				echo '<div class="search-collections">';
+				foreach($collections as $s){
+					$record=get_record_by_id($s['record_type'], $s['record_id']);
+					echo '<h4><a href="'.record_url($record, 'show').'">'.($s['title'] ? $s['title'] : '[Unknown]').'</a></h4>';
+					echo '<div class="collection-description-search">'.metadata($record,array('Dublin Core','Description'),array('snippet'=>300)).'</div>';
+				}	
+				echo '</div>';
+			}
+			if($pages){
+				echo '<h3 class="result-type-header">Pages</h3>';
+				echo '<div class="search-pages">';
+				foreach($pages as $s){
+					$record=get_record_by_id($s['record_type'], $s['record_id']);
+					echo '<h4><a href="'.record_url($record, 'show').'">'.($s['title'] ? $s['title'] : '[Unknown]').'</a></h4>';
+				}	
+				echo '</div>';
+			}
+			?>
 			
-		    <?php endforeach; ?>
-		
-		
-		<?php else: ?>
-		<div id="no-results">
-		    <p><?php echo __('Your query returned no results.');?></p>
-		</div>
-		<?php endif; ?>
+			<?php else: ?>
+			<div id="no-results">
+			    <p><?php echo ($query) ? '<em>'.__('Your query returned <strong>no results</strong>.').'</em>' : null;?></p>
+			    <?php echo search_form(array('show_advanced'=>true));?>
+			</div>
+			<?php endif; ?>
+	
+	
+			<div class="pagination bottom"><?php echo pagination_links(); ?></div>
+					
+		</section>	
+		</div><!-- end primary -->
 
-
-		<div class="pagination bottom"><?php echo pagination_links(); ?></div>
-				
-	</section>	
-	</div><!-- end primary -->
-
-</section>
+	</article>
 </div> <!-- end content -->
 
-<div id="share-this" class="browse">
-<?php echo mh_share_this();?>
-</div>
+
 
 <?php echo foot(); ?>

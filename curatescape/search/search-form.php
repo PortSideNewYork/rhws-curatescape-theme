@@ -1,8 +1,6 @@
-<?php /* This page is used to control what is in the Advanced Sesarch drop-down menu */ ?>
+<p class="search-helper"><?php echo __('Use the form below to search multiple record types or switch to %s', '<a href="/items/search/">'.__('Advanced Item Search').'</a>');?></p>
 <?php echo $this->form('search-form', $options['form_attributes']); ?>
-    <fieldset>
     <?php echo $this->formText('query', $filters['query'], array('title' => __('Search'))); ?>
-    </fieldset>
     <?php if ($options['show_advanced']): ?>
     <div id="advanced-form">
         <fieldset id="query-types">
@@ -27,5 +25,5 @@
         <?php echo $this->formHidden('record_types[]', $type); ?>
         <?php endforeach; ?>
     <?php endif; ?>
-    <?php /*echo $this->formButton('submit_search', $options['submit_value'], array('type' => 'submit'));*/ ?>
+    <?php echo $this->formButton('submit_search', $options['submit_value'], array('type' => 'submit', 'class'=>'button button-primary')); ?>
 </form>

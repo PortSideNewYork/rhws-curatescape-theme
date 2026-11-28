@@ -1,12 +1,7 @@
 <?php echo head(); ?>
-
-
-<div id="content">
-<article class="page show">
-<h2 class="instapaper_title"><?php echo __('My Contributions');?></h2>
-
-
-	<div id="primary" class="show" role="main">
+<article class="page show" id="content" role="main">
+<div id="primary">
+<?php echo flash(); ?>
 <form method='post'>
     <table>
         <thead>
@@ -35,10 +30,6 @@
     </table>
     <input id="save-changes" class="submit big button" type="submit" value="Save Changes" name="submit">
 </form>
-	</div>
-
+</div>
 </article>
-</div> <!-- end content -->
-
-
 <?php echo foot(); ?>

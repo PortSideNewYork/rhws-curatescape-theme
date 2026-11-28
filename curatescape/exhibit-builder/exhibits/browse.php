@@ -8,7 +8,7 @@ $bodyclass='browse';
 $maptype='focusarea';
 
 if ( (isset($tag) || isset($tags)) && !isset($query) ) {
-	$title = __('Features tagged "%s"',($tag ? $tag : $tags));
+	$title = __('Exhibits tagged "%s"',($tag ? $tag : $tags));
 	$bodyclass .=' queryresults';
 	$maptype='queryresults';
 }
@@ -23,27 +23,26 @@ elseif (isset($query)) {
 	$maptype='queryresults';
 }	
 else{
-	$title = __('All Features');
-	$bodyclass .=' items stories';
+	$title = __('All Exhibits');
+	$bodyclass .=' exhibits stories';
 }	
-echo head(array('maptype'=>'none','title'=>$title,'bodyid'=>'items','bodyclass'=>$bodyclass)); 
+echo head(array('maptype'=>'none','title'=>$title,'bodyid'=>'exhibits','bodyclass'=>$bodyclass)); 
 ?>
 
 
-<div id="content">
+<div id="content" role="main">
 
-<section class="browse stories items">	
-	<h2><?php 
+<article class="browse stories items">	
+	<h2 class="query-header"><?php 
 	$title .= ( ($total_results) ? ': <span class="item-number">'.$total_results.'</span>' : '');
 	echo $title; 
 	?></h2>
 
-	<div id="primary" class="browse">
 	<section id="results">
 			
 
 	<?php if (count($exhibits) > 0): ?>
-		<?php /*	
+	
 		<nav class="secondary-nav" id="item-browse"> 
 		    <?php echo nav(array(
 		        array(
@@ -55,30 +54,19 @@ echo head(array('maptype'=>'none','title'=>$title,'bodyid'=>'items','bodyclass'=
 		            'uri' => url('exhibits/tags')
 		        )
 		    )); ?>
-		</nav> 
+		</nav>    
     
 	
     <div class="pagination"><?php echo pagination_links(); ?></div>
-		*/
-		?>
 	
     <div id="exhibits">	
 		<?php $exhibitCount = 0; ?>
 		<?php foreach (loop('exhibit') as $exhibit): ?>
 		    <?php $exhibitCount++; ?>
 		    <div class="exhibit <?php if ($exhibitCount%2==1) echo ' even'; else echo ' odd'; ?>">
-		        <h2><?php echo link_to_exhibit(mh_strip_order_from_title($exhibit->title)); ?>
-		        </h2>
+		        <h3><?php echo link_to_exhibit(); ?></h3>
 		        <?php if ($exhibitDescription = metadata('exhibit', 'description', array('no_escape' => true))): ?>
-		        <div class="description">
-					<?php if ($exhibitImage = record_image($exhibit, 'thumbnail')): ?>
-		                <?php echo exhibit_builder_link_to_exhibit($exhibit, $exhibitImage, array('class' => 'image')); ?>
-        		    <?php endif; ?>		        
-		        	<?php echo $exhibitDescription; ?>
-		        </div>
-		        <?php endif; ?>
-		        <?php if ($exhibitTags = tag_string('exhibit', 'exhibits')): ?>
-		        <p class="tags"><?php echo $exhibitTags; ?></p>
+		        <div class="description"><?php echo strip_tags($exhibitDescription); ?></div><br><br>
 		        <?php endif; ?>
 		    </div>
 		<?php endforeach; ?>
@@ -87,22 +75,14 @@ echo head(array('maptype'=>'none','title'=>$title,'bodyid'=>'items','bodyclass'=
     <div class="pagination"><?php echo pagination_links(); ?></div>
 
     <?php else: ?>
-	<p><?php echo __('There are no features available yet.'); ?></p>
+	<p><?php echo __('There are no exhibits available yet.'); ?></p>
 	<?php endif; ?>
-
-
-
-
 				
 	</section>	
-	</div><!-- end primary -->
 
-
-</section>
+</article>
 </div> <!-- end content -->
 
-<div id="share-this" class="browse">
-<?php echo mh_share_this();?>
-</div>
+
 
 <?php echo foot(); ?>

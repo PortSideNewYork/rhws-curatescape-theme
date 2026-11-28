@@ -1,32 +1,19 @@
 <?php 
-	$tags=get_records('Tag',array('sort_field' => 'count', 'sort_dir' => 'd'),0);
-	echo head(array('maptype'=>'focusarea', 'title'=>'Browse by Tag','bodyid'=>'items','bodyclass'=>'browse tags')); 
-	?>
-
-
+$tags=get_records('Tag',array('sort_field' => 'count', 'sort_dir' => 'd','type'=>'item'),0);
+echo head(array('title'=>'Browse by Tag','bodyid'=>'items','bodyclass'=>'browse tags')); 
+?>
 <div id="content">
-<section class="browse tags">		
-<h2><?php echo __('Tags: %s', total_records('Tags'));?></h2>
-
-
+<article class="browse tags">
+	<h2 class="query-header"><?php echo __('Tags: %s', count($tags));?></h2>
 	<div id="primary" class="browse">
 	<section id="tags">
-    
-	    
-	    <nav class="secondary-nav" id="tag-browse"> 
-			<?php mh_item_browse_subnav(); ?>
-	    </nav>
-	
-	    <?php echo tag_cloud($tags,url('items/browse')); ?>
-
-	</section> 
+		<h2 hidden class="hidden"><?php echo __('Tags');?></h2>
+		<nav class="secondary-nav" id="item-browse"> 
+			<?php echo public_nav_items(); ?>
+		</nav>
+		<?php echo tag_cloud($tags,url('items/browse')); ?>
+	</section>
 	</div><!-- end primary -->
-
-
-</section>	
+</article>
 </div> <!-- end content -->
-
-<div id="share-this" class="browse">
-<?php echo mh_share_this();?>
-</div>
 <?php echo foot(); ?>

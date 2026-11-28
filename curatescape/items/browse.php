@@ -1,184 +1,95 @@
 <?php 
-$tag = (isset($_GET['tag']) ? $_GET['tag'] : null); // items --> browse
-$tags = (isset($_GET['tags']) ? $_GET['tags'] : null); // tags/items --> show
-$subj = ( (isset($_GET['advanced'][0]['element_id']) && $_GET['advanced'][0]['element_id'] == 49 )  ? $_GET['advanced'][0]['terms'] : null );
-$auth= ( (isset($_GET['advanced'][0]['element_id']) && $_GET['advanced'][0]['element_id'] == 39 )  ? $_GET['advanced'][0]['terms'] : null );
-$pagetitle= ( (isset($_GET['title']))  ? $_GET['title'] : null );
-$business= ( (isset($_GET['advanced'][0]['element_id']) && $_GET['advanced'][0]['element_id'] == 101 )  ? $_GET['advanced'][0]['terms'] : null );
-if (!$business) {
-	//$_GET['advanced'][0]['type'] should be 'is+empty', but test isn't working now
-	$business= ( (isset($_GET['advanced'][0]['element_id']) && isset($_GET['advanced'][0]['type']) 
-			&& $_GET['advanced'][0]['element_id'] == 101 
-			) ? "Other Businesses" : null );
-}
-$query = (isset($_GET['search']) ? $_GET['search'] : null);
+$tag = (isset($_GET['tag']) ? htmlspecialchars($_GET['tag']) : null); // items --> browse
+$tags = (isset($_GET['tags']) ? htmlspecialchars($_GET['tags']) : null); // tags/items --> show
+$subj = ( (isset($_GET['advanced'][0]['element_id']) && $_GET['advanced'][0]['element_id'] == 49 )  ? htmlspecialchars($_GET['advanced'][0]['terms']) : null );
+$auth= ( (isset($_GET['advanced'][0]['element_id']) && $_GET['advanced'][0]['element_id'] == 39 )  ? htmlspecialchars($_GET['advanced'][0]['terms']) : null );
+$collection = (isset($_GET['collection']) ? htmlspecialchars($_GET['collection']) : null);
+$query = (isset($_GET['search']) ? htmlspecialchars($_GET['search']) : null);
 $bodyclass='browse';
-$maptype='focusarea';
+$label = function_exists('storyLabelString') ? storyLabelString('plural') : __('Items');
 
 if ( ($tag || $tags) && !($query) ) {
 	$the_tag=($tag ? $tag : $tags);
-	$title = __('%1$s tagged "%2$s"', mh_item_label('plural'), $the_tag);
+	$title = __('%1$s tagged "%2$s"', $label, $the_tag);
 	$bodyclass .=' queryresults';
-	$maptype='queryresults';
 }
 elseif ( !empty($auth) ) {
-	$title = __('%1$s by author "%2$s"', mh_item_label('plural'), $auth);
+	$title = __('%1$s by author "%2$s"', $label, $auth);
 	$bodyclass .=' queryresults';
-	$maptype='queryresults';
 }elseif ( !empty($subj) ) {
 	$title = __('Results for subject term "%s"', $subj);
 	$bodyclass .=' queryresults';
-	$maptype='queryresults';
+}elseif ( !empty($collection) && ($c=get_record_by_id('collection',$collection)) ) {
+	$collection_title=metadata($c,array('Dublin Core','Title'));
+	$title = __('%1s in "%2s"', $label, $collection_title);
+	$bodyclass .=' queryresults';
+}elseif ( isset($_GET['featured']) && $_GET['featured'] == 1){
+	$title = __('Featured %s', $label);
+	$bodyclass .=' queryresults';
 }
 elseif ($query) {
-	if (!empty($pagetitle)) {
-		$title = $pagetitle;
-	}
-	else {
-		$title = __('Search Results for "%s"', $query);
-	}
+	$title = __('Search Results for "%s"', $query);
 	$bodyclass .=' queryresults';
-	$maptype='queryresults';
-}	
-elseif ($business) {
-	if (!empty($pagetitle)) {
-		$title = $pagetitle;
-	}
-	else {
-		$title = __('Search Results for "%s"', $business);
-	}
-	$bodyclass .=' queryresults';
-	$maptype='queryresults';
-}	
+}
 else{
-	$title = __('All %s', mh_item_label('plural'));
+	$title = __('All %s', $label);
 	$bodyclass .=' items stories';
-}	
-echo head(array('maptype'=>$maptype,'title'=>$title,'bodyid'=>'items','bodyclass'=>$bodyclass)); 
+}
+echo head(array('title'=>$title,'bodyid'=>'items','bodyclass'=>$bodyclass)); 
 ?>
-
-<?php ws_get_collections_index(); ?>
-
-
-<?php mh_map_actions();?>
 
 <div id="content">
 
-<section class="browse stories items">	
-	<?php 
-	/* Show results summary if coming from a search or from subject browse */
-		if( !empty($subj) || !empty($pagetitle) ||
-			isset($_GET['sort_field']) && $_GET['sort_field'] == 'relevance'):
-	?>
-
-	<h2 style="margin-bottom:0.5em;"><?php 
+<article class="browse stories items">	
+	<h2 class="query-header"><?php 
 	$title .= ( $total_results  ? ': <span class="item-number">'.$total_results.'</span>' : '');
 	echo $title; 
 	?></h2>
-	<?php endif;?>
-	
-	
-	<?php 
-		/*Only show alternate search hints if coming from a search */
-		if(
-			isset($_GET['sort_field']) && $_GET['sort_field'] == 'relevance'):
-	?>
-	<h4 style="margin:0;padding-left:1em;font-style:italic;">Don&rsquo;t see what you&rsquo;re looking for? Try checking the &ldquo;Site-wide search&rdquo; box.</h4>
-
-	<?php endif; ?>
-
 	<div id="primary" class="browse">
-	<section id="results">
-		<?php /*	
-		<nav class="secondary-nav" id="item-browse"> 
-			<?php echo mh_item_browse_subnav();?>
-		</nav>
-		*/
-		?>
-		
-		<div class="pagination top"><?php echo pagination_links(); ?></div>
-		
-		<?php 
-		$index=1; // set index to one so we can use zero as an argument below
-		$showImgNum= 3; // show this many images on the browse results page; used for slider on mobile devices
-		foreach(loop('Items') as $item): 
-			//$description = mh_the_text($item,array('snippet'=>250));
-			$description = mh_the_text($item);
-			$tags=tag_string(get_current_record('item') , url('items/browse'));
-			$titlelink=link_to_item(metadata($item, array('Dublin Core', 'Title')), array('class'=>'permalink'));
-			$address = metadata($item, array('Item Type Metadata','Street Address'));
+		<section id="results">
+			<h2 hidden class="hidden"><?php echo $label;?></h2>
+			<nav class="secondary-nav" id="item-browse"> 
+				<?php echo public_nav_items(); ?>
+			</nav>
 			
-			$hasImage=metadata($item, 'has thumbnail');
-			if ($hasImage){
-					preg_match('/<img(.*)src(.*)=(.*)"(.*)"/U', item_image('fullsize'), $result);
-					$item_image = array_pop($result);				
-			}
-			
-			?>
-			<article class="item-result <?php echo $hasImage ? 'has-image' : null;?>" id="item-result-<?php echo $index;?>">
-			
-				<h3><?php echo $titlelink; ?></h3>
-				<div class="browse-meta-top"><?php echo mh_the_byline($item,true);?></div>
-				<?php echo isset($item_image) ? link_to_item('<span class="item-image" style="background-image:url('.$item_image.');"></span>') : null; ?>
-				
-				<?php if ($description): ?>
-    				<div class="item-description">
-    					<?php
-    					$output_desc = ws_rip_tags($description);
-    					if (strlen($output_desc) > 250) {
-    						$output_desc = substr($output_desc,0,250);
+			<?php if($total_results):?>
+			<div id="sort-links">
+				<?php
+				$sortLinks[__('Title')] = 'Dublin Core,Title';
+				$sortLinks[__('Creator')] = 'Dublin Core,Creator';
+				$sortLinks[__('Date Added')] = 'added';
+				?>
+				<span class="sort-label"><?php echo __('Sort by: '); ?></span><?php echo browse_sort_links($sortLinks); ?>
+			</div>
+			<?php endif;?>
 
-							//trim off last word, since it may be a fragment
-    						$last_space = strrpos($output_desc, ' ');
-    						if ($last_space) {
-    							$output_desc = substr($output_desc, 0, $last_space);
-    						}
-    						$output_desc .= "...";
-    					}
-    					echo $output_desc;
-    					?>
-
-						<?php if ($address):?>
-						<p>Street address: <?php echo $address; ?></p>
-						<?php endif; ?>
-
-    				</div>
-				<?php endif; ?>
-				
-
-				<div class="item-meta-browse">
-					<?php if (metadata($item, 'has tags') ): ?>
-	    				<div class="item-tags">
-	    				<p><span><?php echo __('Tags');?>:</span> <?php echo $tags; ?></p>
-	    				</div>
-					<?php endif; ?>
-					
-					<?php 
-					if(get_theme_option('subjects_on_browse')==1){
-						mh_subjects_string();
-						}
-					?>
-				</div>
-				
-			</article> 
-		<?php 
-		$index++;
-		$item_image=null;
-		endforeach; 
-		?>
-		
-		<div class="pagination bottom"><?php echo pagination_links(); ?></div>
-				
-	</section>	
+			<div class="browse-items flex" role="main">
+			<?php 
+			foreach(loop('Items') as $item): 
+				$tags=tag_string(get_current_record('item') , url('items/browse'));
+				$item_image = mh_hero_image_url($item);
+				?>
+				<article class="item-result <?php echo $item_image ? 'has-image' : 'no-image';?>">
+					<?php echo link_to_item('<span class="item-image" style="background-image:url('.$item_image.');" role="img"  aria-label="'.htmlspecialchars(metadata($item, array('Dublin Core', 'Title'))).'"></span>',array('title'=>metadata($item,array('Dublin Core','Title')))); ?>
+					<h3><?php echo mh_the_title_link($item); ?></h3>
+					<div class="browse-meta-top"><?php echo mh_the_byline($item,false);?></div>
+					<div class="item-description">
+						<?php echo metadata('item', array('Dublin Core', 'Description'), array('snippet'=>250));?>
+					</div>
+					<?php fire_plugin_hook('public_items_browse_each', array('view' => $this, 'item' =>$item)); ?>
+				</article> 
+			<?php endforeach; ?>
+			<?php if($query && !$total_results){?>
+			<div id="no-results">
+				<p><?php echo ($query) ? '<em>'.__('Your query returned <strong>no results</strong>.').'</em>' : null;?></p>
+				<?php echo search_form(array('show_advanced'=>true));?>
+			</div>
+			<?php }?>
+			</div>
+			<div class="pagination bottom"><?php echo pagination_links(); ?></div>
+		</section>	
 	</div><!-- end primary -->
 
-
-
-</section>
+</article>
 </div> <!-- end content -->
-
-<div id="share-this" class="browse">
-<?php echo mh_share_this();?>
-</div>
-
 <?php echo foot(); ?>

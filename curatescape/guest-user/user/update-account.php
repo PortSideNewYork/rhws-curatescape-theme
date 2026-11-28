@@ -13,18 +13,12 @@ queue_css_string($css);
 $pageTitle = __('Update Account');
 echo head(array('bodyclass' => 'update-account', 'title' => $pageTitle));
 ?>
-<div id="content">
-<article class="page show">
-<h2 class="instapaper_title"><?php echo $head['title']; ?></h2>
 
-
-	<div id="primary" class="show" role="main">
-		<?php echo flash(); ?>
-		<?php echo $this->form; ?>
+<article class="page show" id="content" role="main">
+	<h1><?php echo $pageTitle; ?></h1>
+	<div id='primary'>
+	<?php echo flash(); ?>
+	<?php echo $this->form; ?>
 	</div>
-
-
-
 </article>
-</div> <!-- end content -->
 <?php echo foot(); ?>
