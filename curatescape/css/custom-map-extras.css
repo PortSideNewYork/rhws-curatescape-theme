@@ -56,3 +56,9 @@
   margin-top: 2px;
   flex-shrink: 0;
 }
+
+/* Hide the navigation links inside the footer while keeping them available for the header menu */
+footer.main .global-nav,
+#footer-nav-control .global-nav {
+  display: none !important;
+}

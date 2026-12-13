@@ -1457,6 +1457,19 @@ function homepage_widget_sections($html = null){
 
 
 /*
+ ** Strip leading [100], e.g., from start of title
+ */
+function mh_strip_order_from_title($title) {
+    $pattern = '/^\[\d{1,4}\]\s*/';
+    return preg_replace(
+            $pattern,
+            "",
+            $title
+            );
+}
+
+
+/*
 ** Get recent/random items for use in mobile slideshow on homepage
 */
 function mh_random_or_recent($mode='recent',$num=6,$html=null){

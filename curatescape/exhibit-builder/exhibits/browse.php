@@ -23,8 +23,8 @@ elseif (isset($query)) {
 	$maptype='queryresults';
 }	
 else{
-	$title = __('All Exhibits');
-	$bodyclass .=' exhibits stories';
+	$title = __('All Features');
+	$bodyclass .=' items stories';
 }	
 echo head(array('maptype'=>'none','title'=>$title,'bodyid'=>'exhibits','bodyclass'=>$bodyclass)); 
 ?>
@@ -64,7 +64,7 @@ echo head(array('maptype'=>'none','title'=>$title,'bodyid'=>'exhibits','bodyclas
 		<?php foreach (loop('exhibit') as $exhibit): ?>
 		    <?php $exhibitCount++; ?>
 		    <div class="exhibit <?php if ($exhibitCount%2==1) echo ' even'; else echo ' odd'; ?>">
-		        <h3><?php echo link_to_exhibit(); ?></h3>
+		        <h3><?php echo link_to_exhibit(mh_strip_order_from_title($exhibit->title)); ?></h3>
 		        <?php if ($exhibitDescription = metadata('exhibit', 'description', array('no_escape' => true))): ?>
 		        <div class="description"><?php echo strip_tags($exhibitDescription); ?></div><br><br>
 		        <?php endif; ?>
