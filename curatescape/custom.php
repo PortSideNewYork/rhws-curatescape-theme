@@ -5,21 +5,37 @@ if(plugin_is_active('Curatescape')){
 	add_filter('curatescape_redundant_itm', 'curatescapeRedundantITM');
 	add_filter('curatescape_tours_for_item_meta', 'curatescapeToursForItemMeta');
 
-if (plugin_is_active('Curatescape')) {
     add_plugin_hook('public_head', 'portside_enqueue_map_extras');
-    function portside_enqueue_map_extras($args)
-    {
-        $config = json_encode(array(
+
+function portside_enqueue_map_extras($args) {
+        // Rebuild collectioninfo from Omeka's database
+        $collectionInfo = array();
+        $collections = get_records('Collection', array('public' => true, 'sort_field' => 'added', 'sort_dir' => 'a'), 0);
+        foreach ($collections as $collection) {
+            $name = strip_tags(metadata($collection, array('Dublin Core', 'Title')));
+            $items = get_records('Item', array('collection' => $collection->id, 'public' => true), 0);
+            $itemIds = array();
+            foreach ($items as $item) {
+                $itemIds[] = (int) $item->id;
+            }
+            $collectionInfo[] = array(
+                'collname' => $name,
+                'collitems' => $itemIds,
+            );
+        };
+	
+	 $config = json_encode(array(
             'noaa1Url' => url('tileserver/noaa12334_mb/{z}/{x}/{y}.png'),
             'noaa2Url' => url('tileserver/noaa12335_mb/{z}/{x}/{y}.png'),
             'citiBikeInService' => img('citibike-in-service.png'),
             'citiBikePlanned' => img('citibike-planned.png'),
             'mtaLogo' => img('MTA_NYC_logo.svg'),
-        ));
+	    'collections' => $collectionInfo,
+	    ));
+	queue_css_file('custom-map-extras');
         queue_js_string("window.portsideMapConfig = {$config};");
         queue_js_file('custom-map-extras');
     }
-}
 
 	function curatescapeRedundantDCM(){
 		return array('Description','Subject','Creator','Title','Coverage');

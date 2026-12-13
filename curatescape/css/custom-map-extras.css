@@ -1,0 +1,41 @@
+.portside-layer-ctrl {
+  background: #fff;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #333;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.portside-layer-ctrl .portside-layer-toggle {
+  width: auto;
+  height: auto;
+  padding: 6px 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.portside-layer-ctrl .portside-layer-panel {
+  display: none;
+  padding: 6px 10px 8px;
+  border-top: 1px solid #ddd;
+  min-width: 190px;
+  text-align: left;
+}
+
+.portside-layer-ctrl.expanded .portside-layer-panel {
+  display: block;
+}
+
+.portside-layer-ctrl.expanded .portside-layer-toggle {
+  display: none;
+}
+
+.portside-layer-item {
+  display: block;
+  margin: 4px 0;
+  cursor: pointer;
+  line-height: 1.35;
+}
