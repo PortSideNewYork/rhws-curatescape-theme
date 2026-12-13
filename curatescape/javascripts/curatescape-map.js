@@ -1115,6 +1115,9 @@ const CuratescapeMapInit = () => {
 		}).once('styledata', () => {
 			setMarkers(dataSource(), true, true);
 		});
+	    //12/13/26 To allow customization of map
+	    window.curatescapeMap = map;
+	    window.dispatchEvent(new CustomEvent('curatescape:mapready', { detail: { map, maptype } }));
 		setStyleLayers();
 	} catch (error) {
 		console.error('Failed to initialize map:', error);

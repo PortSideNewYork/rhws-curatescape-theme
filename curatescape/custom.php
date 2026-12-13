@@ -4,6 +4,23 @@ if(plugin_is_active('Curatescape')){
 	add_filter('curatescape_redundant_dcm', 'curatescapeRedundantDCM');
 	add_filter('curatescape_redundant_itm', 'curatescapeRedundantITM');
 	add_filter('curatescape_tours_for_item_meta', 'curatescapeToursForItemMeta');
+
+if (plugin_is_active('Curatescape')) {
+    add_plugin_hook('public_head', 'portside_enqueue_map_extras');
+    function portside_enqueue_map_extras($args)
+    {
+        $config = json_encode(array(
+            'noaa1Url' => url('tileserver/noaa12334_mb/{z}/{x}/{y}.png'),
+            'noaa2Url' => url('tileserver/noaa12335_mb/{z}/{x}/{y}.png'),
+            'citiBikeInService' => img('citibike-in-service.png'),
+            'citiBikePlanned' => img('citibike-planned.png'),
+            'mtaLogo' => img('MTA_NYC_logo.svg'),
+        ));
+        queue_js_string("window.portsideMapConfig = {$config};");
+        queue_js_file('custom-map-extras');
+    }
+}
+
 	function curatescapeRedundantDCM(){
 		return array('Description','Subject','Creator','Title','Coverage');
 	}
