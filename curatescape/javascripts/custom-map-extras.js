@@ -41,8 +41,12 @@ function initPortSideExtras(map) {
             ? 'rotate(45deg) scale(2,2)'
             : `rotate(${s.COURSE || 0}deg) scale(1,2)`;
 
-          el.append(label, shape);
-          const popupHtml = `<strong>${name}</strong><br>${s.COURSE ?? 0}&deg; at ${(s.SPEED || 0) / 10} kt`;
+            el.append(label, shape);
+
+	    var mtDate = new Date(s.TIMESTAMP);
+	    var mtMoreInfo = s.MMSI ? `<span id='mtlink'><a target='_blank' href='http://www.vesselfinder.com/vessels/details/${s.MMSI}'>see more about ${name}</a></span>`: "";
+	    
+            const popupHtml = `<strong>${name}</strong>${mtMoreInfo}<br/>${s.COURSE ?? 0}&deg; at ${(s.SPEED || 0) / 10} kt<br/>Data rec'd ${mtDate.toLocaleString()}<br/>courtesy of <span id='mtlink'><a href='https://aisstream.io/' target='_blank'>aisstream.io</a>`;
           new maplibregl.Marker({ element: el })
             .setLngLat([s.LONG, s.LAT])
             .setPopup(new maplibregl.Popup().setHTML(popupHtml))
