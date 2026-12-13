@@ -3,93 +3,99 @@
 
 // Custom collapsible top-right layer switcher (replaces L.control.layers)
 function PortSideLayerControl(layers) {
-  this._layers = layers;
+    this._layers = layers;
 }
 
 PortSideLayerControl.prototype.onAdd = function (map) {
-  this._map = map;
-  var container = document.createElement('div');
-  container.className = 'maplibregl-ctrl maplibregl-ctrl-group portside-layer-ctrl';
+    this._map = map;
+    var container = document.createElement('div');
+    container.className = 'maplibregl-ctrl maplibregl-ctrl-group portside-layer-ctrl';
 
-  var toggleBtn = document.createElement('button');
-  toggleBtn.type = 'button';
-  toggleBtn.className = 'portside-layer-toggle';
-  toggleBtn.title = 'Map Layers & Filters';
-  toggleBtn.innerHTML = '&#9776; Layers'; // Or replace with your SVG/icon
+    var toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'portside-layer-toggle';
+    toggleBtn.title = 'Map Layers & Filters';
+    toggleBtn.innerHTML = '&#9776; Map Layers'; // Or replace with your SVG/icon
+    toggleBtn.style.cssText = 'display:block;width:auto;height:auto;padding:6px 12px;font-weight:600;white-space:nowrap;';
 
-  var panel = document.createElement('div');
-  panel.className = 'portside-layer-panel';
+    var panel = document.createElement('div');
+    panel.className = 'portside-layer-panel';
+    panel.style.display = 'none';
+    panel.style.flexDirection = 'column';
+    panel.style.padding = '8px 12px';
+    
+    this._layers.forEach(function (layer) {
+	var label = document.createElement('label');
+	label.className = 'portside-layer-item';
+	label.style.cssText = 'display:flex;align-items:flex-start;gap:6px;margin:4px 0;text-align:left;cursor:pointer;';
 
-  this._layers.forEach(function (layer) {
-    var label = document.createElement('label');
-    label.className = 'portside-layer-item';
+	var cb = document.createElement('input');
+	cb.type = 'checkbox';
+	cb.checked = !!layer.defaultOn;
+	cb.addEventListener('change', function () {
+	    layer.onToggle(cb.checked);
+	});
 
-    var cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = !!layer.defaultOn;
-    cb.addEventListener('change', function () {
-      layer.onToggle(cb.checked);
+	label.appendChild(cb);
+	var span = document.createElement('span');
+	span.innerHTML = ' ' + layer.label;
+	label.appendChild(span);
+	panel.appendChild(label);
     });
 
-    label.appendChild(cb);
-    var span = document.createElement('span');
-    span.innerHTML = ' ' + layer.label;
-    label.appendChild(span);
-    panel.appendChild(label);
-  });
+    var setExpanded = function (open) {
+	container.classList.toggle('expanded', open);
+	panel.style.display = open ? 'flex' : 'none';
+	toggleBtn.style.display = open ? 'none' : 'block';
+    };
 
-  // Expand on hover (like Leaflet L.control.layers) or click for touch devices
-  container.addEventListener('mouseenter', function () {
-    container.classList.add('expanded');
-  });
-  container.addEventListener('mouseleave', function () {
-    container.classList.remove('expanded');
-  });
-  toggleBtn.addEventListener('click', function (e) {
-    e.preventDefault();
-    container.classList.toggle('expanded');
-  });
+    // Expand on hover (like Leaflet L.control.layers) or click for touch devices
+    container.addEventListener('mouseenter', function () { setExpanded(true); });
+    container.addEventListener('mouseleave', function () { setExpanded(false); });
+    toggleBtn.addEventListener('click', function (e) {
+	e.preventDefault();
+	e.stopPropagation();
+	setExpanded(panel.style.display === 'none');
+    });
 
-  container.appendChild(toggleBtn);
-  container.appendChild(panel);
-  this._container = container;
-  return container;
+    container.appendChild(toggleBtn);
+    container.appendChild(panel);
+    this._container = container;
+    return container;
 };
 
 PortSideLayerControl.prototype.onRemove = function () {
-  this._container.parentNode.removeChild(this._container);
-  this._map = undefined;
+    this._container.parentNode.removeChild(this._container);
+    this._map = undefined;
 };
-
-
 
 // Optional: put after "const config line" the line below if you only want extras on the main multi-story map
 // if (map.getContainer().getAttribute('data-maptype') !== 'multi') return;
 
 function initPortSideExtras(map) {
-  const cfg = window.portsideMapConfig || {};
+    const cfg = window.portsideMapConfig || {};
 
     //if (map.getContainer().getAttribute('data-maptype') !== 'multi') return;    
 
-  const runExtras = () => {
-      map.setMaxBounds([[-74.115339, 40.600565], [-73.908204, 40.729350]]);
+    const runExtras = () => {
+	map.setMaxBounds([[-74.115339, 40.600565], [-73.908204, 40.729350]]);
 
-      var beforeLayer = map.getLayer('clusters')
-	  ? 'clusters'
-	  : (map.getLayer('unclustered-point') ? 'unclustered-point' : undefined);
+	var beforeLayer = map.getLayer('clusters')
+	    ? 'clusters'
+	    : (map.getLayer('unclustered-point') ? 'unclustered-point' : undefined);
       
-      [
-	  { id: 'noaa-1', url: cfg.noaa1Url },
-	  { id: 'noaa-2', url: cfg.noaa2Url }
-      ].forEach(c => {
-	  if (c.url && !map.getSource(c.id)) {
-              map.addSource(c.id, { type: 'raster', tiles: [c.url], tileSize: 256, maxzoom: 21 });
-              map.addLayer({ id: c.id + '-layer', type: 'raster', source: c.id }, beforeLayer);
-	  }
-      });
+	[
+	    { id: 'noaa-1', url: cfg.noaa1Url },
+	    { id: 'noaa-2', url: cfg.noaa2Url }
+	].forEach(c => {
+	    if (c.url && !map.getSource(c.id)) {
+		map.addSource(c.id, { type: 'raster', tiles: [c.url], tileSize: 256, maxzoom: 21 });
+		map.addLayer({ id: c.id + '-layer', type: 'raster', source: c.id }, beforeLayer);
+	    }
+	});
 
-    if (!window.portsideShipsLoaded) {
-      window.portsideShipsLoaded = true;
+	if (!window.portsideShipsLoaded) {
+	    window.portsideShipsLoaded = true;
       fetch('/mtdata.json').then(r => r.json()).then(ships => {
         ships.forEach(s => {
           if (s.LONG == null || s.LAT == null) return;
@@ -125,154 +131,217 @@ function initPortSideExtras(map) {
     }; //end if (!window.portsideShipsLoaded)
 
 
-if (!window.portsideControlsAdded) {
-  window.portsideControlsAdded = true;
+    if (!window.portsideControlsAdded) {
+	window.portsideControlsAdded = true;
 
-  var citiBikeMarkers = [];
-  var busStopMarkers = [];
-  var shipMarkers = []; // Push your AIS markers into this array if you want a toggle for them too
 
-  var toggleMarkerList = function (list, show) {
-    list.forEach(function (m) {
-      show ? m.addTo(map) : m.remove();
-    });
-  };
+	var savedSelections = getSavedOverlays();
+	var defaultActive = ['Red Hook History', 'Highlights']; // Change these two names if your defaults differed
+	
+	  // Add the collapsible control to the top-right corner
+	  var collections = cfg.collections || [];
+	  var itemToCollection = {};
+	  collections.forEach(function (c) {
+	      (c.collitems || []).forEach(function (id) {
+		  itemToCollection[String(id)] = c.collname;
+	      });
+	  });
 
-  // Load Citi Bike markers into memory (hidden until toggled on)
-  fetch('/citibike_stations.json')
-    .then(function (r) { return r.json(); })
-    .then(function (stations) {
-      stations.forEach(function (st) {
-        var el = document.createElement('img');
-        el.src = st.is_renting === 0 ? cfg.citiBikePlanned : cfg.citiBikeInService;
-        el.style.width = '33px';
-        el.style.height = '42px';
-        var marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
-          .setLngLat([st.lon, st.lat])
-          .setPopup(new maplibregl.Popup().setHTML(
-            '<strong>Citi Bike: ' + st.name + '</strong><br>' +
-            'Bikes: ' + st.num_bikes_available + ' | Docks: ' + st.num_docks_available
-          ));
-        citiBikeMarkers.push(marker);
-      });
-    });
+	  // Determine initial checked state for every layer
+	var isLayerInitiallyOn = function (layerName) {
+	    if (Array.isArray(savedSelections)) {
+		return savedSelections.indexOf(layerName) !== -1;
+	    }
+	    return defaultActive.indexOf(layerName) !== -1;
+	};
+	
+	var activeCollections = {
+	    'Red Hook History': isLayerInitiallyOn('Red Hook History')
+	};
 
-  // Load MTA Bus markers into memory (hidden until toggled on)
-  var seenStops = {};
-  ['/mta_nyct_b57.json', '/mta_nyct_b61.json'].forEach(function (feed) {
-    fetch(feed)
-      .then(function (r) { return r.json(); })
-      .then(function (payload) {
-        var stops = payload.data.references.stops || [];
-        stops.forEach(function (stop) {
-          if (seenStops[stop.id]) return;
-          seenStops[stop.id] = true;
-          var el = document.createElement('img');
-          el.src = cfg.mtaLogo;
-          el.style.height = '18px';
-          var marker = new maplibregl.Marker({ element: el })
-            .setLngLat([stop.lon, stop.lat])
-            .setPopup(new maplibregl.Popup().setHTML(
-              '<strong>' + stop.name + '</strong><br>Headed ' + (stop.direction || '')
-            ));
-          busStopMarkers.push(marker);
-        });
-      });
-  });
-
-  // Add the collapsible control to the top-right corner
-  var collections = cfg.collections || [];
-    var itemToCollection = {};
-    collections.forEach(function (c) {
-	(c.collitems || []).forEach(function (id) {
-	    itemToCollection[String(id)] = c.collname;
+	collections.forEach(function (c) {
+	    activeCollections[c.collname] = isLayerInitiallyOn(c.collname);
 	});
-    });
 
-    var activeCollections = { 'Red Hook History': true };
-    collections.forEach(function (c) {
-	activeCollections[c.collname] = true;
-    });
+	var citiBikeOn = isLayerInitiallyOn('Citi Bike Stations');
+	var mtaBusOn = isLayerInitiallyOn('MTA Bus Stations');	
 
-    var originalPoisFeatures = null;
+	var citiBikeMarkers = [];
+	var busStopMarkers = [];
+	var shipMarkers = []; // Push your AIS markers into this array if you want a toggle for them too
+
+	var toggleMarkerList = function (list, show) {
+	    list.forEach(function (m) {
+		show ? m.addTo(map) : m.remove();
+	    });
+	};
+
+	  // Load Citi Bike markers into memory (hidden until toggled on)
+	  fetch('/citibike_stations.json')
+	      .then(function (r) { return r.json(); })
+	      .then(function (stations) {
+		  stations.forEach(function (st) {
+		      var el = document.createElement('img');
+		      el.src = st.is_renting === 0 ? cfg.citiBikePlanned : cfg.citiBikeInService;
+		      el.style.width = '33px';
+		      el.style.height = '42px';
+		      var marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+			  .setLngLat([st.lon, st.lat])
+			  .setPopup(new maplibregl.Popup().setHTML(
+			      '<strong>Citi Bike: ' + st.name + '</strong><br>' +
+				  'Bikes: ' + st.num_bikes_available + ' | Docks: ' + st.num_docks_available
+			  ));
+		      citiBikeMarkers.push(marker);
+		      if (citiBikeOn) marker.addTo(map);
+		  });
+	      });
+
+	  // Load MTA Bus markers into memory (hidden until toggled on)
+	  var seenStops = {};
+	  ['/mta_nyct_b57.json', '/mta_nyct_b61.json'].forEach(function (feed) {
+	      fetch(feed)
+		  .then(function (r) { return r.json(); })
+		  .then(function (payload) {
+		      var stops = payload.data.references.stops || [];
+		      stops.forEach(function (stop) {
+			  if (seenStops[stop.id]) return;
+			  seenStops[stop.id] = true;
+			  var el = document.createElement('img');
+			  el.src = cfg.mtaLogo;
+			  el.style.height = '18px';
+			  var marker = new maplibregl.Marker({ element: el })
+			      .setLngLat([stop.lon, stop.lat])
+			      .setPopup(new maplibregl.Popup().setHTML(
+				  '<strong>' + stop.name + '</strong><br>Headed ' + (stop.direction || '')
+			      ));
+			  busStopMarkers.push(marker);
+			  if (mtaBusOn) marker.addTo(map);
+		      });
+		  });
+	  });
+	
+	var originalPoisFeatures = null;
     
-function applyCollectionFilter() {
-    var src = map.getSource('pois');
-    if (!src) return;
+	  function applyCollectionFilter() {
+	      var src = map.getSource('pois');
+	      if (!src) return;
 
-    // Cache the original 207+ features on first run
-    if (!originalPoisFeatures && src._data && src._data.geojson && src._data.geojson.features) {
-      originalPoisFeatures = src._data.geojson.features.slice();
-    }
-    if (!originalPoisFeatures) return;
+	      // Cache the original 207+ features on first run
+	      if (!originalPoisFeatures && src._data && src._data.geojson && src._data.geojson.features) {
+		  originalPoisFeatures = src._data.geojson.features.slice();
+	      }
+	      if (!originalPoisFeatures) return;
 
-    var filteredFeatures = originalPoisFeatures.filter(function (f) {
-      var itemId = String((f.properties && f.properties.id) || f.id || '');
-      var collName = itemToCollection[itemId] || 'Red Hook History';
-      return !!activeCollections[collName];
-    });
+	      var filteredFeatures = originalPoisFeatures.filter(function (f) {
+		  var itemId = String((f.properties && f.properties.id) || f.id || '');
+		  var collName = itemToCollection[itemId] || 'Red Hook History';
+		  return !!activeCollections[collName];
+	      });
 
-    src.setData({
-      type: 'FeatureCollection',
-      features: filteredFeatures
-    });
-};
+	      src.setData({
+		  type: 'FeatureCollection',
+		  features: filteredFeatures
+	      });
+	  };
 
-    var controlItems = [
-    {
-      label: 'Red Hook History',
-      defaultOn: true,
-      onToggle: function (checked) {
-        activeCollections['Red Hook History'] = checked;
-        applyCollectionFilter();
-      }
-    }
-  ];
+	function syncLayersAndCookie() {
+	    var checkedNames = [];
+	    Object.keys(activeCollections).forEach(function (name) {
+		if (activeCollections[name]) checkedNames.push(name);
+	    });
+	    if (citiBikeOn) checkedNames.push('Citi Bike Stations');
+	    if (mtaBusOn) checkedNames.push('MTA Bus Stations');
 
-  collections.forEach(function (c) {
-    if (!c.collname || c.collname === 'none') return;
-    var labelHtml = c.collname === 'Maps'
-      ? 'Maps / <a href="/maps" style="font-weight:bold;color:blue;">click to see more MAPS</a>'
-      : c.collname;
+	    saveSelectedOverlays(checkedNames);
+	    applyCollectionFilter();
+	}	
 
-    controlItems.push({
-      label: labelHtml,
-      defaultOn: true,
-      onToggle: function (checked) {
-        activeCollections[c.collname] = checked;
-        applyCollectionFilter();
-      }
-    });
-  });
+	var controlItems = [
+	    {
+		label: 'Red Hook History',
+		defaultOn: activeCollections['Red Hook History'],
+		onToggle: function (checked) {
+		    activeCollections['Red Hook History'] = checked;
+		    syncLayersAndCookie();
+		}
+	    }
+	];
+	
+	collections.forEach(function (c) {
+	    if (!c.collname || c.collname === 'none') return;
+	    var labelHtml = c.collname === 'Maps'
+		? 'Maps / <a href="/maps" style="font-weight:bold;color:blue;">click to see more MAPS</a>'
+		: c.collname;
 
-  controlItems.push(
-    {
-      label: 'Citi Bike Stations',
-      defaultOn: false,
-      onToggle: function (checked) { toggleMarkerList(citiBikeMarkers, checked); }
-    },
-    {
-      label: 'MTA Bus Stations',
-      defaultOn: false,
-      onToggle: function (checked) { toggleMarkerList(busStopMarkers, checked); }
-    }
-  );
+	    controlItems.push({
+		label: labelHtml,
+		defaultOn: activeCollections[c.collname],
+		onToggle: function (checked) {
+		    activeCollections[c.collname] = checked;
+		    syncLayersAndCookie();
+		}
+	    });
+	});
 
-  map.addControl(new PortSideLayerControl(controlItems), 'top-right');
-}; // end if (!window.portsideControlsAdded)
+	  controlItems.push(
+	      {
+		  label: 'Citi Bike Stations',
+		  defaultOn: citiBikeOn,
+		  onToggle: function (checked) {
+		      citiBikeOn = checked;
+		      toggleMarkerList(citiBikeMarkers, checked);
+		      syncLayersAndCookie();
+		  }
+	      },
+	      {
+		  label: 'MTA Bus Stations',
+		  defaultOn: mtaBusOn,
+		  onToggle: function (checked) {
+		      mtaBusOn = checked;
+		      toggleMarkerList(busStopMarkers, checked);
+		      syncLayersAndCookie();
+		  }
+	      }
+	  );
+
+	  map.addControl(new PortSideLayerControl(controlItems), 'top-right');
+
+	var waitForPois = setInterval(function () {
+	    var src = map.getSource('pois');
+	    if (src && src._data && src._data.geojson && src._data.geojson.features && src._data.geojson.features.length > 0) {
+		clearInterval(waitForPois);
+		applyCollectionFilter();
+	    }
+	}, 200);
+
+	function getSavedOverlays() {
+	    var match = document.cookie.match(/(?:^|;\s*)selectedoverlays=([^;]*)/);
+	    if (!match) return null;
+	    try {
+		return JSON.parse(decodeURIComponent(match[1]));
+	    } catch (e) {
+		return null;
+	    }
+	}
+
+	function saveSelectedOverlays(selectedNames) {
+	    document.cookie = 'selectedoverlays=' + encodeURIComponent(JSON.stringify(selectedNames)) + '; path=/; max-age=2592000';
+	}
+
+    }; // end if (!window.portsideControlsAdded)
 
   }; // end runExtras()
 
-  if (map.isStyleLoaded()) {
-    runExtras();
+    if (map.isStyleLoaded()) {
+	runExtras();
   } else {
-    map.once('style.load', runExtras);
-    map.once('idle', runExtras);
+      map.once('style.load', runExtras);
+      map.once('idle', runExtras);
   }
 } //end initPortSideExtras
 
 if (window.curatescapeMap) {
-  initPortSideExtras(window.curatescapeMap);
+    initPortSideExtras(window.curatescapeMap);
 } else {
-  window.addEventListener('curatescape:mapready', e => initPortSideExtras(e.detail.map));
+    window.addEventListener('curatescape:mapready', e => initPortSideExtras(e.detail.map));
 }

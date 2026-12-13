@@ -1,4 +1,5 @@
-.portside-layer-ctrl {
+/* Collapsed button in top-right */
+.maplibregl-ctrl-group.portside-layer-ctrl {
   background: #fff;
   border-radius: 4px;
   font-family: inherit;
@@ -8,34 +9,50 @@
   overflow-y: auto;
 }
 
-.portside-layer-ctrl .portside-layer-toggle {
+.maplibregl-ctrl-group.portside-layer-ctrl button.portside-layer-toggle {
+  display: block;
   width: auto;
   height: auto;
-  padding: 6px 10px;
+  padding: 6px 12px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
 }
 
+/* Expanded panel */
 .portside-layer-ctrl .portside-layer-panel {
   display: none;
-  padding: 6px 10px 8px;
-  border-top: 1px solid #ddd;
-  min-width: 190px;
+  padding: 8px 12px;
+  min-width: 210px;
   text-align: left;
 }
 
 .portside-layer-ctrl.expanded .portside-layer-panel {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.portside-layer-ctrl.expanded .portside-layer-toggle {
+.portside-layer-ctrl.expanded button.portside-layer-toggle {
   display: none;
 }
 
-.portside-layer-item {
-  display: block;
-  margin: 4px 0;
+/* Each checkbox + label on its own line */
+.portside-layer-ctrl label.portside-layer-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  width: 100%;
   cursor: pointer;
   line-height: 1.35;
+  font-weight: normal;
+}
+
+.portside-layer-ctrl label.portside-layer-item input[type="checkbox"] {
+  margin-top: 2px;
+  flex-shrink: 0;
 }
