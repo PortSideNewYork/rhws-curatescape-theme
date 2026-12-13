@@ -4,15 +4,15 @@
 function initPortSideExtras(map) {
   const cfg = window.portsideMapConfig || {};
 
-  const runExtras = () => {
+    //if (map.getContainer().getAttribute('data-maptype') !== 'multi') return;    
+
+    const runExtras = () => {
     map.setMaxBounds([[-74.115339, 40.600565], [-73.908204, 40.729350]]);
 
-    const charts = [
+    [
       { id: 'noaa-1', url: cfg.noaa1Url },
       { id: 'noaa-2', url: cfg.noaa2Url }
-    ];
-
-    charts.forEach(c => {
+    ].forEach(c => {
       if (c.url && !map.getSource(c.id)) {
         map.addSource(c.id, { type: 'raster', tiles: [c.url], tileSize: 256, maxzoom: 21 });
         map.addLayer({ id: c.id + '-layer', type: 'raster', source: c.id });
@@ -24,12 +24,28 @@ function initPortSideExtras(map) {
       fetch('/mtdata.json').then(r => r.json()).then(ships => {
         ships.forEach(s => {
           if (s.LONG == null || s.LAT == null) return;
+          const name = s.SHIPNAME || 'UNKNOWN VESSEL';
           const el = document.createElement('div');
           el.className = 'mt-div-icon';
-          el.textContent = s.SHIPNAME || 'UNKNOWN VESSEL';
+
+          const label = document.createElement('span');
+          label.className = 'mt-div-icon-name';
+          label.textContent = name;
+
+          const shape = document.createElement('span');
+          shape.className = 'mt-div-icon-shape';
+          shape.style.display = 'inline-block';
+          const stopped = s.SPEED <= 1;
+          shape.textContent = stopped ? '\u25A0' : '\u25B2';
+          shape.style.transform = stopped
+            ? 'rotate(45deg) scale(2,2)'
+            : `rotate(${s.COURSE || 0}deg) scale(1,2)`;
+
+          el.append(label, shape);
+          const popupHtml = `<strong>${name}</strong><br>${s.COURSE ?? 0}&deg; at ${(s.SPEED || 0) / 10} kt`;
           new maplibregl.Marker({ element: el })
             .setLngLat([s.LONG, s.LAT])
-            .setPopup(new maplibregl.Popup().setHTML(`<strong>${el.textContent}</strong><br>${s.COURSE}&deg; at ${s.SPEED / 10} kt`))
+            .setPopup(new maplibregl.Popup().setHTML(popupHtml))
             .addTo(map);
         });
       });
@@ -47,7 +63,5 @@ function initPortSideExtras(map) {
 if (window.curatescapeMap) {
   initPortSideExtras(window.curatescapeMap);
 } else {
-  window.addEventListener('curatescape:mapready', (e) => {
-    initPortSideExtras(e.detail.map);
-  });
+  window.addEventListener('curatescape:mapready', e => initPortSideExtras(e.detail.map));
 }
