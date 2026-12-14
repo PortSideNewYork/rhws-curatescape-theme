@@ -222,3 +222,62 @@ section.media #item-audio a,
 section.media #item-video a {
   color: var(--color-tertiary, #66AEDB);
 }
+
+.link-icons.colored a.donate {
+  background-color: #2e7d32;
+  border-color: #2e7d32;
+  color: #fff;
+}
+
+.link-icons.colored a.donate:hover,
+.link-icons.colored a.donate:focus {
+  background-color: #fff !important;
+  color: #2e7d32;
+  border-color: #2e7d32;
+}
+
+.portside-about-inner {
+  position: relative;
+  max-width: 600px;
+  max-height: 80%;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.96);
+  color: #222;
+  padding: 24px 28px;
+  border-radius: 6px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.portside-about-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 8px;
+  height: auto;
+  color: #555;
+}
+
+.portside-about-dismiss-hint {
+  margin-top: 12px;
+  font-size: 0.85em;
+  font-style: italic;
+  color: #007BA8;
+}
+
+#portside-about-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}

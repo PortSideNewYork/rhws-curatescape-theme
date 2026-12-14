@@ -30,7 +30,8 @@ function portside_enqueue_map_extras($args) {
             'citiBikeInService' => img('citibike-in-service.png'),
             'citiBikePlanned' => img('citibike-planned.png'),
             'mtaLogo' => img('MTA_NYC_logo.svg'),
-	    'collections' => $collectionInfo,
+		    'collections' => $collectionInfo,
+			'aboutText' => get_theme_option('about'),
 	    ));
 	$cssVer = @filemtime(dirname(__FILE__) . '/css/custom-map-extras.css') ?: '1';
 	$jsVer  = @filemtime(dirname(__FILE__) . '/javascripts/custom-map-extras.js') ?: '1';
@@ -1343,6 +1344,7 @@ function mh_home_popular_tags($num=40){
 */
 function mh_social_array(){
 	$services=array();
+	array_push($services, '<a class="button icon donate" href="https://portsidenewyork.networkforgood.com/projects/144802-main-giving-page" target="_blank" rel="noopener"><svg class="icon-sprite" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>' . __('Donate Now') . '</span></a>');
 	($email=get_theme_option('contact_email') ? get_theme_option('contact_email') : get_option('administrator_email')) ? array_push($services,'<a target="_blank" rel="noopener" title="Email" href="mailto:'.$email.'" class="button icon-only email">'.mh_icon('mail').'</a>') : null;
 	($instagram=get_theme_option('instagram_username')) ? array_push($services,'<a target="_blank" rel="noopener" title="Instagram" href="https://www.instagram.com/'.$instagram.'" class="button icon-only instagram">'.mh_icon('instagram').'</a>') : null;
 	($facebook=get_theme_option('facebook_link')) ? array_push($services,'<a target="_blank" rel="noopener" title="Facebook" href="'.$facebook.'" class="button icon-only facebook">'.mh_icon('facebook').'</a>') : null;	
