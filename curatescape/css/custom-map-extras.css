@@ -1,3 +1,49 @@
+/* AIS ships */
+.maplibregl-marker.mt-div-icon {
+  width: 14px;
+  height: 14px;
+  color: #003cb3;
+  font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mt-div-icon-shape,
+.my-div-icon-shape {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.mt-div-icon-name,
+.my-div-icon-name {
+  position: absolute;
+  bottom: 100%;
+  left: 100%;
+  white-space: nowrap;
+  background: blanchedalmond;
+  padding: 1px 3px;
+  border-radius: 2px;
+}
+
+.mt-div-popup {
+  font-variant: small-caps;
+  font-size: small;
+  padding: 2px 17px 2px 5px;
+}
+
+.mt-div-popup #mtlink a,
+.mt-credit #mtlink {
+  color: blue;
+  font-variant: normal;
+}
+
 /* Collapsed button in top-right */
 .maplibregl-ctrl-group.portside-layer-ctrl {
   background: #fff;

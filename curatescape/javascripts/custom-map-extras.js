@@ -73,6 +73,16 @@ PortSideLayerControl.prototype.onRemove = function () {
 // if (map.getContainer().getAttribute('data-maptype') !== 'multi') return;
 
 function initPortSideExtras(map) {
+	// Inject custom-map-extras.css into the map's Shadow DOM if present
+	var rootNode = map.getContainer().getRootNode();
+	if (rootNode && rootNode !== document && !rootNode.querySelector('#portside-shadow-css')) {
+		var mainCssLink = document.querySelector('link[href*="custom-map-extras.css"]');
+		if (mainCssLink) {
+		var shadowLink = mainCssLink.cloneNode(true);
+		shadowLink.id = 'portside-shadow-css';
+		rootNode.appendChild(shadowLink);
+		}
+	};
     const cfg = window.portsideMapConfig || {};
 
     //if (map.getContainer().getAttribute('data-maptype') !== 'multi') return;    
@@ -118,11 +128,17 @@ function initPortSideExtras(map) {
 
             el.append(label, shape);
 
-	    var mtDate = new Date(s.TIMESTAMP);
-	    var mtMoreInfo = s.MMSI ? `<span id='mtlink'><a target='_blank' href='http://www.vesselfinder.com/vessels/details/${s.MMSI}'>see more about ${name}</a></span>`: "";
-	    
-            const popupHtml = `<strong>${name}</strong>${mtMoreInfo}<br/>${s.COURSE ?? 0}&deg; at ${(s.SPEED || 0) / 10} kt<br/>Data rec'd ${mtDate.toLocaleString()}<br/>courtesy of <span id='mtlink'><a href='https://aisstream.io/' target='_blank'>aisstream.io</a>`;
-          new maplibregl.Marker({ element: el })
+			var mtDate = new Date(s.TIMESTAMP);
+			var mtMoreInfo = s.MMSI ? `<span id='mtlink'><a target='_blank' href='http://www.vesselfinder.com/vessels/details/${s.MMSI}'>see more about ${name}</a></span>`: "";
+			
+			//const popupHtml = `<strong>${name}</strong>${mtMoreInfo}<br/>${s.COURSE ?? 0}&deg; at ${(s.SPEED || 0) / 10} kt<br/>Data rec'd ${mtDate.toLocaleString()}<br/>courtesy of <span id='mtlink'><a href='https://aisstream.io/' target='_blank'>aisstream.io</a>`;
+
+			var popupHtml = '<div class="mt-div-popup"><strong>' + name + '</strong> ' + mtMoreInfo + '<br/>' +
+			(s.COURSE || 0) + '&deg; at ' + ((s.SPEED || 0) / 10) + ' kt<br/>' +
+			'Data rec\'d ' + mtDate.toLocaleString() + '<br/>' +
+			'courtesy of <span id="mtlink"><a href="https://aisstream.io" target="_blank">aisstream.io</a></span></div>';
+
+			new maplibregl.Marker({ element: el })
             .setLngLat([s.LONG, s.LAT])
             .setPopup(new maplibregl.Popup().setHTML(popupHtml))
             .addTo(map);

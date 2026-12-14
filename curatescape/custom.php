@@ -32,19 +32,22 @@ function portside_enqueue_map_extras($args) {
             'mtaLogo' => img('MTA_NYC_logo.svg'),
 	    'collections' => $collectionInfo,
 	    ));
-	queue_css_file('custom-map-extras');
-        queue_js_string("window.portsideMapConfig = {$config};");
-        queue_js_file('custom-map-extras');
-queue_css_file('glightbox.min');
-queue_js_file('glightbox.min');
-queue_js_string("
-    document.addEventListener('DOMContentLoaded', function() {
-        if (typeof GLightbox === 'function') {
-            GLightbox({ selector: '.glightbox' });
-        }
-    });
-");
-		}
+	$cssVer = @filemtime(dirname(__FILE__) . '/css/custom-map-extras.css') ?: '1';
+	$jsVer  = @filemtime(dirname(__FILE__) . '/javascripts/custom-map-extras.js') ?: '1';
+
+	queue_css_file('custom-map-extras', 'all', false, 'css', $cssVer);
+	queue_js_string("window.portsideMapConfig = {$config};");
+	queue_js_file('custom-map-extras', 'javascripts', array(), $jsVer);
+	queue_css_file('glightbox.min');
+	queue_js_file('glightbox.min');
+	queue_js_string("
+    	document.addEventListener('DOMContentLoaded', function() {
+        	if (typeof GLightbox === 'function') {
+            	GLightbox({ selector: '.glightbox' });
+        	}
+    	});
+	");
+	}
 
 	function curatescapeRedundantDCM(){
 		return array('Description','Subject','Creator','Title','Coverage');
