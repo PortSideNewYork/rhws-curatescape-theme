@@ -62,3 +62,117 @@ footer.main .global-nav,
 #footer-nav-control .global-nav {
   display: none !important;
 }
+
+
+.portside-media-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.portside-media-gallery .item-file {
+  max-width: 220px;
+  background: transparent;
+}
+
+.portside-media-gallery .item-file img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.portside-media-gallery .media-caption {
+  display: block;
+  font-size: 0.85em;
+  margin-top: 5px;
+  line-height: 1.3;
+  color: #333;
+}
+
+.portside-other-files {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.portside-other-files .document-file a {
+  display: inline-block;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.portside-other-files .document-file a:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.portside-other-files .document-file .media-caption {
+  display: block;
+  color: #ddd;
+  font-size: 0.9em;
+  margin-top: 4px;
+}
+
+/* Make image captions readable on the dark section.media background */
+section.media .portside-media-gallery .media-caption {
+  display: block;
+  color: #f0f0f0;
+  font-size: 0.85em;
+  line-height: 1.35;
+  margin-top: 6px;
+}
+
+section.media .portside-media-gallery a {
+  color: #fff;
+  text-decoration: none;
+}
+
+section.media .portside-media-gallery a:hover .media-caption {
+  color: var(--color-tertiary, #66AEDB);
+  text-decoration: underline;
+}
+
+/* Fix Audio & Video blocks inside section.media */
+section.media #item-audio,
+section.media #item-video {
+  display: block;
+  width: 100%;
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+section.media #item-audio h3,
+section.media #item-video h3,
+section.media #item-audio h4,
+section.media #item-video h4 {
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+section.media #item-audio audio {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 10px;
+}
+
+section.media #item-audio p,
+section.media #item-video p {
+  color: #e0e0e0;
+  font-size: 0.95em;
+}
+
+section.media #item-audio a,
+section.media #item-video a {
+  color: var(--color-tertiary, #66AEDB);
+}

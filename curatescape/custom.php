@@ -35,7 +35,16 @@ function portside_enqueue_map_extras($args) {
 	queue_css_file('custom-map-extras');
         queue_js_string("window.portsideMapConfig = {$config};");
         queue_js_file('custom-map-extras');
-    }
+queue_css_file('glightbox.min');
+queue_js_file('glightbox.min');
+queue_js_string("
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof GLightbox === 'function') {
+            GLightbox({ selector: '.glightbox' });
+        }
+    });
+");
+		}
 
 	function curatescapeRedundantDCM(){
 		return array('Description','Subject','Creator','Title','Coverage');
@@ -1835,6 +1844,137 @@ function formatSizeUnits($bytes){
 	$bytes = '0 bytes';
 	}
 	return $bytes;
+}
+
+function portside_item_images_lightbox($item = null)
+{
+    if (!$item) {
+        $item = get_current_record('item');
+    }
+    if (!metadata($item, 'has files')) {
+        return '';
+    }
+
+    $html = '<div class="portside-media-gallery">';
+    $otherFilesHtml = '';
+
+    foreach ($item->Files as $file) {
+        $mime = $file->mime_type;
+        $title = strip_tags(metadata($file, array('Dublin Core', 'Title'), array('no_escape' => true)));
+        $desc = strip_tags(metadata($file, array('Dublin Core', 'Description'), array('no_escape' => true)));
+        $source = strip_tags(metadata($file, array('Dublin Core', 'Source'), array('no_escape' => true)));
+
+        if (strpos($mime, 'image/') === 0) {
+            $fullUrl = file_display_url($file, 'fullsize');
+            $thumbUrl = file_display_url($file, 'thumbnail');
+            $altText = $title ? $title : __('Story Image');
+
+            // Build GLightbox caption string (title + description + source)
+            $captionParts = array();
+            if ($title) {
+                $captionParts[] = 'title: ' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+            }
+            $subCaption = trim($desc . ($source ? ' (' . $source . ')' : ''));
+            if ($subCaption) {
+                $captionParts[] = 'description: ' . htmlspecialchars($subCaption, ENT_QUOTES, 'UTF-8');
+            }
+            $glightboxAttr = implode('; ', $captionParts);
+
+            $html .= '<div class="item-file image-file">';
+            $html .= '<a href="' . $fullUrl . '" class="glightbox" data-gallery="story-media"'
+                   . ($glightboxAttr ? ' data-glightbox="' . $glightboxAttr . '"' : '') . '>';
+            $html .= '<img src="' . $thumbUrl . '" alt="' . htmlspecialchars($altText, ENT_QUOTES, 'UTF-8') . '" />';
+            if ($title) {
+                $html .= '<span class="media-caption">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</span>';
+            }
+            $html .= '</a></div>';
+		} elseif (strpos($mime, 'audio/') === 0 || strpos($mime, 'video/') === 0) {
+            // Handled separately by audio/video player sections
+            continue;
+		} else {
+	        // Render PDFs, audio, or other non-image attachments as clean links
+            $fileUrl = file_display_url($file, 'original');
+            $docTitle = $title ? $title : ($file->original_filename ? $file->original_filename : __('Download File'));
+            $otherFilesHtml .= '<div class="item-file document-file">';
+            $otherFilesHtml .= '<a href="' . $fileUrl . '" target="_blank" rel="noopener">';
+            $otherFilesHtml .= '&#128196; ' . htmlspecialchars($docTitle, ENT_QUOTES, 'UTF-8');
+            $otherFilesHtml .= '</a>';
+            if ($desc) {
+                $otherFilesHtml .= '<span class="media-caption">' . htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') . '</span>';
+            }
+            $otherFilesHtml .= '</div>';
+		}
+    }
+
+    $html .= '</div>';
+    if ($otherFilesHtml) {
+        $html .= '<div class="portside-other-files">' . $otherFilesHtml . '</div>';
+    }
+
+    return $html;
+}
+
+
+function mh_audio_files($item = null)
+{
+    if (!$item) {
+        $item = get_current_record('item');
+    }
+    $audioTypes = array('audio/mpeg', 'audio/mp3', 'audio/ogg', 'audio/wav', 'audio/mp4');
+    $html = '';
+    $index = 0;
+
+    foreach ($item->Files as $file) {
+        $mime = $file->mime_type;
+        if (in_array($mime, $audioTypes) || strpos($mime, 'audio/') === 0) {
+            $index++;
+            $audioTitle = metadata($file, array('Dublin Core', 'Title'), array('no_escape' => true)) ?: 'Audio File ' . $index;
+            $audioDesc = strip_tags(metadata($file, array('Dublin Core', 'Description'), array('no_escape' => true)));
+
+            $html .= '<div class="item-file-container">';
+            $html .= '<audio controls preload="metadata"><source src="' . file_display_url($file, 'original') . '" type="' . $mime . '" /></audio>';
+            $html .= '<h4 class="title audio-title">' . htmlspecialchars($audioTitle, ENT_QUOTES, 'UTF-8') . '</h4>';
+            if ($audioDesc) {
+                $html .= '<p class="description audio-description">' . htmlspecialchars($audioDesc, ENT_QUOTES, 'UTF-8') . '</p>';
+            }
+            $html .= '<p>' . link_to($file, 'show', __('View File Details Page'), array('class' => 'view-file-record', 'rel' => 'nofollow')) . '</p>';
+            $html .= '</div>';
+        }
+    }
+
+    if ($html !== '') {
+        echo '<figure id="item-audio"><h3>Audio</h3>' . $html . '</figure>';
+    }
+}
+
+function portside_video_files($item = null)
+{
+    if (!$item) {
+        $item = get_current_record('item');
+    }
+    $html = '';
+    $index = 0;
+
+    foreach ($item->Files as $file) {
+        $mime = $file->mime_type;
+        if (strpos($mime, 'video/') === 0) {
+            $index++;
+            $videoTitle = metadata($file, array('Dublin Core', 'Title')) ?: 'Video File ' . $index;
+            $videoDesc = strip_tags(metadata($file, array('Dublin Core', 'Description')));
+
+            $html .= '<div class="item-file-container">';
+            $html .= '<video controls preload="metadata" style="max-width:100%;"><source src="' . file_display_url($file, 'original') . '" type="' . $mime . '" /></video>';
+            $html .= '<h4 class="title video-title">' . htmlspecialchars($videoTitle, ENT_QUOTES, 'UTF-8') . '</h4>';
+            if ($videoDesc) {
+                $html .= '<p class="description video-description">' . htmlspecialchars($videoDesc, ENT_QUOTES, 'UTF-8') . '</p>';
+            }
+            $html .= '</div>';
+        }
+    }
+
+    if ($html !== '') {
+        echo '<figure id="item-video"><h3>Video</h3>' . $html . '</figure>';
+    }
 }
 
 ?>

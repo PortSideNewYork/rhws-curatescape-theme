@@ -36,8 +36,12 @@ echo head(array(
 	</section>
 	<?php if($item->Files):?>
 	<section class="media">
-		<h2><?php echo __('Files');?></h2>
-		<?php echo files_for_item(array('imageSize' => 'fullsize')); ?>
+        <h2><?php echo __('Images'); ?></h2>
+		<?php /* echo files_for_item(array('imageSize' => 'thumbnail', 'linkToFile' => 'fullsize')); */ ?>
+        <?php echo portside_item_images_lightbox($item); ?>
+		<?php echo mh_audio_files($item); ?>
+		<?php echo portside_video_files($item); ?>
+    </section>
 	</section>
 	<?php endif;?>
 
