@@ -88,6 +88,30 @@ function initPortSideExtras(map) {
 	//if (map.getContainer().getAttribute('data-maptype') !== 'multi') return;    
 
 	const runExtras = () => {
+		var isSingleItemOrTour = (document.body.id === 'items' || document.body.id === 'tours')
+			&& document.body.classList.contains('show');
+		if (isSingleItemOrTour) return;
+		//var maptype = map.getContainer().getAttribute('data-maptype');
+		//if (maptype === 'story' || maptype === 'single' || maptype === 'tour') return;
+
+		// Keep NOAA nautical charts on all maps (including single-story pages)
+		var beforeLayer = map.getLayer('clusters')
+			? 'clusters'
+			: (map.getLayer('unclustered-point') ? 'unclustered-point' : undefined);
+
+		[
+			{ id: 'noaa-1', url: cfg.noaa1Url },
+			{ id: 'noaa-2', url: cfg.noaa2Url }
+		].forEach(c => {
+			if (c.url && !map.getSource(c.id)) {
+				map.addSource(c.id, { type: 'raster', tiles: [c.url], tileSize: 256, maxzoom: 21 });
+				map.addLayer({ id: c.id + '-layer', type: 'raster', source: c.id }, beforeLayer);
+			}
+		});
+
+		// STOP HERE for single-story and tour maps so their pins and zoom aren't alteredW
+		//if (maptype !== 'multi') return;
+
 		map.setMaxBounds([[-74.115339, 40.600565], [-73.908204, 40.729350]]);
 
 		var beforeLayer = map.getLayer('clusters')
@@ -242,9 +266,13 @@ function initPortSideExtras(map) {
 				var src = map.getSource('pois');
 				if (!src) return;
 
-				// Cache the original 207+ features on first run
-				if (!originalPoisFeatures && src._data && src._data.geojson && src._data.geojson.features) {
-					originalPoisFeatures = src._data.geojson.features.slice();
+				// Grab features whether Curatescape stored them under _data.geojson or _data directly
+				var rawFeatures = (src._data && src._data.geojson && src._data.geojson.features)
+					|| (src._data && src._data.features)
+					|| null;
+
+				if (!originalPoisFeatures && rawFeatures && rawFeatures.length > 0) {
+					originalPoisFeatures = rawFeatures.slice();
 				}
 				if (!originalPoisFeatures) return;
 
@@ -258,7 +286,52 @@ function initPortSideExtras(map) {
 					type: 'FeatureCollection',
 					features: filteredFeatures
 				});
-			};
+			}
+
+			function fetchAllGeolocatedItems() {
+				var allFeatures = [];
+				var seenIds = {};
+				var page = 1;
+
+				function fetchNextPage() {
+					fetch('/items/browse?output=mobile-json&page=' + page)
+						.then(function (r) { return r.json(); })
+						.then(function (data) {
+							var items = (data && data.items) || [];
+							var addedThisPage = 0;
+
+							items.forEach(function (item) {
+								if (item.latitude == null || item.longitude == null || seenIds[item.id]) return;
+								seenIds[item.id] = true;
+								item.index = allFeatures.length;
+								addedThisPage++;
+								allFeatures.push({
+									type: 'Feature',
+									geometry: {
+										type: 'Point',
+										coordinates: [parseFloat(item.longitude), parseFloat(item.latitude)]
+									},
+									properties: item
+								});
+							});
+
+							if (addedThisPage > 0) {
+								page++;
+								fetchNextPage();
+							} else {
+								originalPoisFeatures = allFeatures;
+								applyCollectionFilter();
+							}
+						});
+				}
+
+				fetchNextPage();
+			}
+
+			// Load all pages on multi-item maps (skip single-story pages)
+			if (map.getContainer().getAttribute('data-maptype') !== 'story') {
+				fetchAllGeolocatedItems();
+			}
 
 			function syncLayersAndCookie() {
 				var checkedNames = [];
@@ -351,33 +424,33 @@ function initPortSideExtras(map) {
 		var mapWrapper = map.getContainer();
 		var alreadyDismissed = sessionStorage.getItem('portsideAboutDismissed') === '1';
 
-	if (isHome && !alreadyDismissed && !mapWrapper.querySelector('#portside-about-overlay')) {
-      var aboutText = (window.portsideMapConfig && window.portsideMapConfig.aboutText) || '';
-      if (aboutText) {
-        if (getComputedStyle(mapWrapper).position === 'static') {
-          mapWrapper.style.position = 'relative';
-        }
+		if (isHome && !alreadyDismissed && !mapWrapper.querySelector('#portside-about-overlay')) {
+			var aboutText = (window.portsideMapConfig && window.portsideMapConfig.aboutText) || '';
+			if (aboutText) {
+				if (getComputedStyle(mapWrapper).position === 'static') {
+					mapWrapper.style.position = 'relative';
+				}
 
-        var overlay = document.createElement('div');
-        overlay.id = 'portside-about-overlay';
-        overlay.innerHTML =
-          '<div class="portside-about-inner">' +
-            '<button type="button" class="portside-about-close" aria-label="Close">&times;</button>' +
-            aboutText +
-            '<p class="portside-about-dismiss-hint">Click anywhere to explore the map</p>' +
-          '</div>';
+				var overlay = document.createElement('div');
+				overlay.id = 'portside-about-overlay';
+				overlay.innerHTML =
+					'<div class="portside-about-inner">' +
+					'<button type="button" class="portside-about-close" aria-label="Close">&times;</button>' +
+					aboutText +
+					'<p class="portside-about-dismiss-hint">Click anywhere to explore the map</p>' +
+					'</div>';
 
-        overlay.addEventListener('click', function (e) {
-          if (e.target.closest('a')) return;
-          e.stopPropagation();
-		  sessionStorage.setItem('portsideAboutDismissed', '1');
-          overlay.style.opacity = '0';
-          setTimeout(function () { overlay.remove(); }, 250);
-        });
+				overlay.addEventListener('click', function (e) {
+					if (e.target.closest('a')) return;
+					e.stopPropagation();
+					sessionStorage.setItem('portsideAboutDismissed', '1');
+					overlay.style.opacity = '0';
+					setTimeout(function () { overlay.remove(); }, 250);
+				});
 
-        mapWrapper.appendChild(overlay);
-      }
-    }
+				mapWrapper.appendChild(overlay);
+			}
+		}
 	}; // end runExtras()
 
 	if (map.isStyleLoaded()) {
