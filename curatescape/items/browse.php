@@ -70,7 +70,15 @@ echo head(array('title'=>$title,'bodyid'=>'items','bodyclass'=>$bodyclass));
 				$item_image = mh_hero_image_url($item);
 				?>
 				<article class="item-result <?php echo $item_image ? 'has-image' : 'no-image';?>">
-					<?php echo link_to_item('<span class="item-image" style="background-image:url('.$item_image.');" role="img"  aria-label="'.htmlspecialchars(metadata($item, array('Dublin Core', 'Title'))).'"></span>',array('title'=>metadata($item,array('Dublin Core','Title')))); ?>
+					<?php 
+					$title = metadata($item, array('Dublin Core', 'Title'));
+					$style = !empty($item_image) ? ' style="background-image:url(' . htmlspecialchars($item_image) . ');"' : '';
+
+					echo link_to_item(
+					    '<span class="item-image"' . $style . ' role="img" aria-label="' . htmlspecialchars($title) . '"></span>',
+					    array('title' => $title)
+					); 
+   					?>
 					<h3><?php echo mh_the_title_link($item); ?></h3>
 					<div class="browse-meta-top"><?php echo mh_the_byline($item,false);?></div>
 					<div class="item-description">

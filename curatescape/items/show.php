@@ -30,9 +30,34 @@ echo head(array(
 			}
 		?>
 	</header>
+
+	<div id="google_translate_element" class="portside-translate-box"></div>
+	<script type="text/javascript">
+function updatePortSideLangLabel() {
+  var langNames = { en: 'English', es: 'Español', ht: 'Kreyòl ayisyen', fr: 'Français' };
+  var match = document.cookie.match(/(?:^|;\s*)googtrans=\/[^\/]+\/([^;]+)/);
+  var code = (match && langNames[match[1]]) ? match[1] : 'en';
+  var linkEl = document.querySelector('.portside-translate-box .goog-te-gadget-simple a');
+  if (linkEl) {
+    linkEl.setAttribute('data-lang', langNames[code]);
+  }
+}
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'en',
+    includedLanguages: 'en,es,ht,fr',
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+  }, 'google_translate_element');
+
+  setTimeout(updatePortSideLangLabel, 300);
+  setInterval(updatePortSideLangLabel, 1000);
+}
+	</script>
+	<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
 	<section class="text">
-		<h2 hidden class="hidden"><?php echo __('Text');?></h2>
-		<?php echo all_element_texts('item'); ?>
+	<h2 hidden class="hidden"><?php echo __('Text');?></h2>
+		<?php echo $this->shortcodes(all_element_texts('item', array('return_type' => 'html'))); ?>
 	</section>
 	<?php if($item->Files):?>
 	<section class="media">

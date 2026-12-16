@@ -426,17 +426,24 @@ function initPortSideExtras(map) {
 
 		if (isHome && !alreadyDismissed && !mapWrapper.querySelector('#portside-about-overlay')) {
 			var aboutText = (window.portsideMapConfig && window.portsideMapConfig.aboutText) || '';
+			var ownerLink = (window.portsideMapConfig && window.portsideMapConfig.ownerLink) || '';
+			var aboutUrl = (window.portsideMapConfig && window.portsideMapConfig.aboutUrl) || '';
 			if (aboutText) {
 				if (getComputedStyle(mapWrapper).position === 'static') {
 					mapWrapper.style.position = 'relative';
 				}
+
+//								$html .= '<span class="sponsor">'.__('A project by').' <span class="sponsor-name">'.mh_owner_link().'</span></span>';
 
 				var overlay = document.createElement('div');
 				overlay.id = 'portside-about-overlay';
 				overlay.innerHTML =
 					'<div class="portside-about-inner">' +
 					'<button type="button" class="portside-about-close" aria-label="Close">&times;</button>' +
+					'<div class="sponsor">A project by <span class="sponsor-name">' + ownerLink + '</span></div>' +
 					aboutText +
+					'<p class="view-more-link"><a href="' + aboutUrl + '">More about this site</a></p>' +
+					'<hr/>' +
 					'<p class="portside-about-dismiss-hint">Click anywhere to explore the map</p>' +
 					'</div>';
 

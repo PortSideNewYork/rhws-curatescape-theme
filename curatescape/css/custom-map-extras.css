@@ -109,7 +109,6 @@ footer.main .global-nav,
   display: none !important;
 }
 
-
 .portside-media-gallery {
   display: flex;
   flex-wrap: wrap;
@@ -246,7 +245,26 @@ section.media #item-video a {
   padding: 24px 28px;
   border-radius: 6px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+.portside-about-inner .sponsor {
   text-align: center;
+  font-size: 150%;
+  font-variant: small-caps;
+}
+
+.portside-about-inner .view-more-link {
+  text-align: right;
+  font-size: 125%;
+}
+
+.portside-about-inner .view-more-link a {
+  font-style: italic;
+}
+
+.portside-about-inner .sponsor .sponsor-name a,
+.portside-about-inner .view-more-link a {
+  color: blue;
 }
 
 .portside-about-close {
@@ -263,10 +281,8 @@ section.media #item-video a {
 }
 
 .portside-about-dismiss-hint {
-  margin-top: 12px;
-  font-size: 0.85em;
-  font-style: italic;
-  color: #007BA8;
+  text-align: right;
+  font-weight: bold;
 }
 
 #portside-about-overlay {
@@ -280,4 +296,171 @@ section.media #item-video a {
   padding: 20px;
   cursor: pointer;
   transition: opacity 0.25s ease;
+}
+
+/*
+.item-hero.hero.no-image {
+    min-height: auto;
+    padding: 5em;
+}
+*/
+
+/* Keep equal card height with a soft placeholder when in 2 columns (>= 650px) */
+.browse-items article.item-result.no-image .item-image {
+  background-color: #eaeaea;
+}
+
+/* Collapse the empty placeholder box when stacked in 1 column (< 650px) */
+@media all and (max-width: 649px) {
+  .browse-items article.item-result.no-image .item-image {
+    height: auto;
+    min-height: 0;
+    margin-bottom: 0;
+  }
+}
+
+.portside-translate-box {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1em 2em 0;
+  margin: 0;
+}
+
+@media all and (max-width: 550px) {
+  .portside-translate-box {
+    padding: 1em 1em 0;
+  }
+}
+
+/* Strip Google's default boxy border & background */
+.portside-translate-box .goog-te-gadget-simple {
+  background-color: transparent !important;
+  border: 1px solid #d1d1d1 !important;
+  border-radius: 4px !important;
+  padding: 5px 10px !important;
+  font-family: "Raleway", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  transition: border-color 0.15s linear, background-color 0.15s linear;
+}
+
+.portside-translate-box .goog-te-gadget-simple:hover {
+  border-color: var(--color-secondary, #007BA8) !important;
+  background-color: #f7fafc !important;
+}
+
+/* Hide the colored Google "G" icon */
+.portside-translate-box .goog-te-gadget-simple > img {
+  display: none !important;
+}
+
+/* Add a crisp Wikipedia-style translate SVG icon before the text */
+.portside-translate-box .goog-te-gadget-simple::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  background-color: var(--color-secondary, #007BA8);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24'%3E%3Cpath d='M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24'%3E%3Cpath d='M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Style the link text & clean up Google's vertical divider */
+.portside-translate-box .goog-te-menu-value {
+  color: var(--color-secondary, #007BA8) !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+
+.portside-translate-box .goog-te-menu-value span:nth-child(3) {
+  border-left: none !important;
+}
+
+.portside-translate-box .goog-te-menu-value span:last-child {
+  color: var(--color-secondary, #007BA8) !important;
+  font-size: 10px !important;
+  margin-left: 4px;
+}
+
+/* Keep Google's top banner from covering Curatescape's sticky header if active */
+.goog-te-banner-frame.skiptranslate {
+  z-index: 1002 !important;
+}
+
+/* Minimal borderless Wikipedia-style button */
+.portside-translate-box .goog-te-gadget-simple {
+  background-color: transparent !important;
+  border: none !important;
+  padding: 4px 6px !important;
+  font-family: "Raleway", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  font-size: 13px !important;
+}
+
+.portside-translate-box .goog-te-gadget-simple:hover {
+  background-color: rgba(0, 123, 168, 0.08) !important;
+  border-radius: 4px !important;
+}
+
+/* Hide Google's hardcoded "Select Language" text and vertical divider */
+.portside-translate-box .goog-te-gadget-simple a > span:first-child,
+.portside-translate-box .goog-te-gadget-simple a > span:nth-child(3) {
+  display: none !important;
+}
+
+/* Display the active language name set via data-lang (defaults to English) */
+.portside-translate-box .goog-te-gadget-simple a::before {
+  content: attr(data-lang);
+  color: var(--color-secondary, #007BA8);
+  font-weight: 600;
+}
+
+.portside-translate-box .goog-te-gadget-simple a > span:last-child {
+  color: var(--color-secondary, #007BA8) !important;
+  font-size: 10px !important;
+  margin-left: 4px;
+}
+
+/* Fix header layout and title wrapping when an item has no hero image */
+body#items.show .item-hero.no-image {
+  min-height: 0 !important;
+  height: auto !important;
+  display: block !important;
+  background-color: unset;
+}
+
+body#items.show .item-hero.no-image .item-hero-text {
+  position: relative !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  background: none !important;
+  padding: 2em !important;
+  color: black;
+}
+
+body#items.show .item-hero.no-image h1 {
+  white-space: normal !important;
+  max-width: 100% !important;
+  overflow-wrap: break-word !important;
+  word-wrap: break-word !important;
+}
+
+/* Constrain grid/flex parents so long titles wrap instead of expanding the container */
+body#items.show article.story,
+body#items.show #story-header,
+body#items.show .item-hero.no-image,
+body#items.show .item-hero.no-image .item-hero-text {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+body#items.show .item-hero.no-image h1 {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  text-wrap: wrap !important;
 }

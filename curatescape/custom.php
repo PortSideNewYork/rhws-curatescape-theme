@@ -32,7 +32,9 @@ function portside_enqueue_map_extras($args) {
             'mtaLogo' => img('MTA_NYC_logo.svg'),
 		    'collections' => $collectionInfo,
 			'aboutText' => get_theme_option('about'),
-	    ));
+			'ownerLink' => mh_owner_link(),
+			'aboutUrl' => url('about'),
+			));
 	$cssVer = @filemtime(dirname(__FILE__) . '/css/custom-map-extras.css') ?: '1';
 	$jsVer  = @filemtime(dirname(__FILE__) . '/javascripts/custom-map-extras.js') ?: '1';
 
@@ -563,7 +565,9 @@ function replace_br($data) {
 function mh_the_text($item='item',$options=array()){
 	
 	$dc_desc = metadata($item, array('Dublin Core', 'Description'),$options);
-	$primary_text = element_exists('Item Type Metadata','Story') ? metadata($item,array('Item Type Metadata', 'Story'),$options) : null;
+	$primary_text = element_exists('Item Type Metadata','Story') 
+		? get_view()->shortcodes(metadata($item,array('Item Type Metadata', 'Story')),$options) 
+		: null;
 	
 	return $primary_text ? replace_br($primary_text) : ($dc_desc ? replace_br($dc_desc) : null);
 }
